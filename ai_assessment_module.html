@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI as Your Assessment Partner | Assessment & Evaluation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4EFE6;
+  --surface: #FFFFFF;
+  --surface2: #FAF7F2;
+  --navy: #1A2E4A;
+  --teal: #2A7060;
+  --teal-light: #E8F4F1;
+  --amber: #C07020;
+  --amber-light: #FEF3E2;
+  --rose: #A83840;
+  --rose-light: #FCEDEF;
+  --purple: #5A3E8A;
+  --purple-light: #F0EBF9;
+  --text: #1A2E4A;
+  --muted: #6A6A7A;
+  --border: #DDD6C8;
+  --shadow: 0 2px 20px rgba(26,46,74,0.08);
+  --shadow-lg: 0 8px 40px rgba(26,46,74,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 260px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--navy);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-logo .course-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.sidebar-logo .module-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.sidebar-progress-wrap {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-progress-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sidebar-progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sidebar-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4ABFA0, #7DD8C0);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  padding: 20px 24px 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.06); }
+
+.nav-item.active {
+  background: rgba(74,191,160,0.15);
+  border-left-color: #4ABFA0;
+}
+
+.nav-item.completed .nav-icon { color: #4ABFA0; }
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  color: rgba(255,255,255,0.4);
+}
+
+.nav-item.active .nav-icon { color: #4ABFA0; }
+
+.nav-text {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.3;
+}
+
+.nav-item.active .nav-text { color: #FFFFFF; font-weight: 500; }
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.5);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+}
+
+.top-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.breadcrumb {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.breadcrumb span { color: var(--text); font-weight: 500; }
+
+.top-bar-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.time-badge {
+  background: var(--amber-light);
+  color: var(--amber);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ── SECTIONS ── */
+.section-content {
+  display: none;
+  padding: 48px 56px 80px;
+  max-width: 900px;
+}
+
+.section-content.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── TYPOGRAPHY ── */
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.section-subtitle {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 40px;
+  max-width: 680px;
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 36px 0 14px;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 24px 0 10px;
+}
+
+p { margin-bottom: 14px; color: #2C3E5A; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card.teal { border-left: 4px solid var(--teal); background: var(--teal-light); }
+.card.amber { border-left: 4px solid var(--amber); background: var(--amber-light); }
+.card.rose { border-left: 4px solid var(--rose); background: var(--rose-light); }
+.card.purple { border-left: 4px solid var(--purple); background: var(--purple-light); }
+.card.navy { background: var(--navy); color: #FFFFFF; }
+.card.navy p { color: rgba(255,255,255,0.8); }
+
+.card-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.teal .card-label { color: var(--teal); }
+.amber .card-label { color: var(--amber); }
+.rose .card-label { color: var(--rose); }
+.purple .card-label { color: var(--purple); }
+.navy .card-label { color: #4ABFA0; }
+
+/* ── OBJECTIVES LIST ── */
+.objectives-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.objective-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.obj-number {
+  width: 28px;
+  height: 28px;
+  background: var(--navy);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.obj-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+
+/* ── INFO CALLOUT ── */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+  margin: 20px 0;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.callout.info { background: #EEF4FB; border: 1px solid #C5D9EE; }
+.callout.warn { background: var(--amber-light); border: 1px solid #E0C080; }
+.callout.tip { background: var(--teal-light); border: 1px solid #9ACFC4; }
+.callout.important { background: var(--rose-light); border: 1px solid #D9A0A5; }
+
+.callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.callout-content { flex: 1; }
+.callout-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.callout.info .callout-title { color: #1A4A80; }
+.callout.warn .callout-title { color: var(--amber); }
+.callout.tip .callout-title { color: var(--teal); }
+.callout.important .callout-title { color: var(--rose); }
+.callout-body { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ── TOOLS GRID ── */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  text-align: center;
+}
+
+.tool-icon { font-size: 28px; margin-bottom: 8px; }
+.tool-name { font-weight: 600; font-size: 14px; color: var(--navy); margin-bottom: 4px; }
+.tool-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* ── ETHICS SCENARIO CARDS ── */
+.scenario-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.scenario-header {
+  padding: 20px 24px;
+  background: var(--navy);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.scenario-header:hover { background: #24395E; }
+
+.scenario-num {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #4ABFA0;
+  margin-bottom: 4px;
+}
+
+.scenario-title { font-size: 15px; font-weight: 500; color: #FFFFFF; }
+.scenario-chevron { color: rgba(255,255,255,0.6); font-size: 20px; transition: transform 0.3s; }
+.scenario-card.open .scenario-chevron { transform: rotate(180deg); }
+
+.scenario-body {
+  display: none;
+  padding: 24px;
+}
+
+.scenario-card.open .scenario-body { display: block; }
+
+.scenario-situation {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border-left: 3px solid var(--border);
+}
+
+.scenario-question { font-weight: 600; margin-bottom: 14px; color: var(--navy); }
+
+.scenario-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.scenario-option {
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+}
+
+.scenario-option:hover { border-color: var(--teal); background: var(--teal-light); }
+.scenario-option.selected-correct { border-color: var(--teal); background: var(--teal-light); }
+.scenario-option.selected-partial { border-color: var(--amber); background: var(--amber-light); }
+.scenario-option.selected-poor { border-color: var(--rose); background: var(--rose-light); }
+
+.scenario-feedback {
+  display: none;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+
+.scenario-feedback.show { display: block; }
+.feedback-correct { background: var(--teal-light); border: 1px solid #9ACFC4; color: #1A5040; }
+.feedback-partial { background: var(--amber-light); border: 1px solid #E0C080; color: #6A3800; }
+.feedback-poor { background: var(--rose-light); border: 1px solid #D9A0A5; color: #6A1A20; }
+
+/* ── PROMPT LAB ── */
+.prompt-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.prompt-box {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.prompt-box-header {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.prompt-box.weak .prompt-box-header { background: var(--rose-light); color: var(--rose); }
+.prompt-box.strong .prompt-box-header { background: var(--teal-light); color: var(--teal); }
+
+.prompt-box-body {
+  padding: 16px;
+  background: var(--surface);
+  font-size: 13px;
+  font-family: 'Lora', serif;
+  line-height: 1.7;
+  color: var(--muted);
+  min-height: 100px;
+}
+
+.prompt-annotation {
+  padding: 12px 16px;
+  background: var(--surface2);
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.prompt-annotation li { margin-left: 16px; margin-bottom: 3px; }
+
+/* ── AI SANDBOX ── */
+.sandbox {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 2px solid var(--navy);
+  overflow: hidden;
+  margin: 28px 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.sandbox-header {
+  background: var(--navy);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sandbox-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+.sandbox-header-text h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.sandbox-header-text p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  margin: 2px 0 0;
+}
+
+.sandbox-body { padding: 28px; }
+
+.field-group { margin-bottom: 18px; }
+
+.field-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.field-group .field-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.field-group select,
+.field-group input[type="text"],
+.field-group textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface2);
+  transition: border-color 0.2s;
+  resize: vertical;
+}
+
+.field-group select:focus,
+.field-group input:focus,
+.field-group textarea:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: #FFFFFF;
+}
+
+.fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: white;
+}
+
+.btn-primary:hover { background: #1F5C4D; transform: translateY(-1px); }
+.btn-primary:disabled { background: #A0B8B4; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+}
+
+.btn-secondary:hover { background: var(--bg); }
+
+.btn-amber { background: var(--amber); color: white; }
+.btn-amber:hover { background: #9A5510; }
+
+.sandbox-output {
+  margin-top: 24px;
+  display: none;
+}
+
+.sandbox-output.show { display: block; }
+
+.output-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.output-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.output-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── CHECKLIST ── */
+.checklist {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin: 16px 0;
+}
+
+.checklist-header {
+  background: var(--surface2);
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  border-bottom: 1px solid var(--border);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+
+.checklist-item:last-child { border-bottom: none; }
+.checklist-item:hover { background: var(--surface2); }
+
+.checklist-item input[type="checkbox"] {
+  width: 18px; height: 18px;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--teal);
+  flex-shrink: 0;
+}
+
+.checklist-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+.checklist-item.checked .checklist-text { text-decoration: line-through; color: var(--muted); }
+
+.checklist-score {
+  padding: 12px 18px;
+  background: var(--surface2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── REFLECTION ── */
+.reflection-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.reflection-prompt {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--navy);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.reflection-textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  resize: vertical;
+  min-height: 100px;
+  background: var(--surface2);
+}
+
+.reflection-textarea:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: #FFFFFF;
+}
+
+/* ── QUIZ ── */
+.quiz-question {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.quiz-q-number { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.quiz-q-text { font-weight: 500; font-size: 15px; color: var(--navy); margin-bottom: 16px; line-height: 1.5; }
+
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.quiz-option:hover { border-color: var(--navy); background: #FAFAFA; }
+.quiz-option.correct { border-color: var(--teal); background: var(--teal-light); color: #1A5040; }
+.quiz-option.incorrect { border-color: var(--rose); background: var(--rose-light); color: #6A1A20; }
+
+.quiz-option input[type="radio"] { margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; }
+
+.quiz-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct-fb { background: var(--teal-light); color: #1A5040; border: 1px solid #9ACFC4; }
+.quiz-feedback.incorrect-fb { background: var(--rose-light); color: #6A1A20; border: 1px solid #D9A0A5; }
+
+/* ── PRINCIPLES GRID ── */
+.principles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.principle-card {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.principle-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.principle-card.p1::before { background: var(--teal); }
+.principle-card.p2::before { background: var(--amber); }
+.principle-card.p3::before { background: var(--purple); }
+.principle-card.p4::before { background: var(--rose); }
+.principle-card.p5::before { background: var(--navy); }
+
+.principle-icon { font-size: 24px; margin-bottom: 10px; }
+.principle-name { font-weight: 600; font-size: 14px; color: var(--navy); margin-bottom: 6px; }
+.principle-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* ── WORKFLOW STEPS ── */
+.workflow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 20px 0;
+  position: relative;
+}
+
+.workflow-step {
+  display: flex;
+  gap: 20px;
+  padding-bottom: 28px;
+  position: relative;
+}
+
+.workflow-step::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.workflow-step:last-child::before { display: none; }
+
+.workflow-num {
+  width: 34px; height: 34px;
+  background: var(--navy);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.workflow-content { flex: 1; padding-top: 6px; }
+.workflow-title { font-weight: 600; font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+.workflow-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* ── SECTION COMPLETE ── */
+.section-complete-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 24px 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+
+.complete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--navy);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.complete-btn:hover { background: #24395E; transform: translateY(-1px); }
+.complete-btn.done { background: var(--teal); cursor: default; }
+.complete-btn:disabled { background: #A0B8B4; cursor: not-allowed; }
+
+.section-progress-text { font-size: 13px; color: var(--muted); }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-right: 6px;
+}
+
+.tag-teal { background: var(--teal-light); color: var(--teal); }
+.tag-amber { background: var(--amber-light); color: var(--amber); }
+.tag-rose { background: var(--rose-light); color: var(--rose); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+/* ── FINAL CERT ── */
+.cert-container {
+  text-align: center;
+  padding: 40px;
+  background: var(--navy);
+  border-radius: var(--radius);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.cert-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(74,191,160,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 50%, rgba(192,112,32,0.1) 0%, transparent 60%);
+}
+
+.cert-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.cert-subtitle { color: rgba(255,255,255,0.7); margin-bottom: 24px; position: relative; font-size: 15px; }
+
+.cert-icon { font-size: 64px; margin-bottom: 20px; position: relative; }
+
+/* ── SAMPLE BOX ── */
+.sample-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--teal);
+  cursor: pointer;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.sample-content {
+  display: none;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  font-size: 13px;
+  font-family: 'Lora', serif;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.sample-content.show { display: block; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { transform: translateX(-260px); }
+  .main { margin-left: 0; }
+  .section-content { padding: 28px 20px 60px; }
+  .fields-row, .objectives-grid, .principles-grid, .prompt-comparison, .tools-grid { grid-template-columns: 1fr; }
+  .section-complete-bar { padding: 20px; flex-direction: column; gap: 12px; }
+  .top-bar { padding: 14px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="course-label">Assessment & Evaluation</span>
+    <div class="module-title">AI as Your Assessment Partner</div>
+  </div>
+  <div class="sidebar-progress-wrap">
+    <div class="sidebar-progress-label">
+      <span>Module Progress</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="sidebar-progress-bar">
+      <div class="sidebar-progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Module Sections</div>
+
+  <div class="nav-item active" onclick="showSection(0)" id="nav-0">
+    <div class="nav-icon">◎</div>
+    <div class="nav-text">Welcome & Objectives</div>
+    <div class="nav-badge">15 min</div>
+  </div>
+  <div class="nav-item" onclick="showSection(1)" id="nav-1">
+    <div class="nav-icon">⬡</div>
+    <div class="nav-text">AI Ethics in Assessment</div>
+    <div class="nav-badge">25 min</div>
+  </div>
+  <div class="nav-item" onclick="showSection(2)" id="nav-2">
+    <div class="nav-icon">⊕</div>
+    <div class="nav-text">Creating Assessments with AI</div>
+    <div class="nav-badge">35 min</div>
+  </div>
+  <div class="nav-item" onclick="showSection(3)" id="nav-3">
+    <div class="nav-icon">◈</div>
+    <div class="nav-text">Evaluating Student Work with AI</div>
+    <div class="nav-badge">30 min</div>
+  </div>
+  <div class="nav-item" onclick="showSection(4)" id="nav-4">
+    <div class="nav-icon">✦</div>
+    <div class="nav-text">Best Practices & Synthesis</div>
+    <div class="nav-badge">25 min</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top-bar">
+    <div class="breadcrumb">Assessment & Evaluation → <span id="current-section-name">Welcome & Objectives</span></div>
+    <div class="top-bar-right">
+      <span class="time-badge">⏱ ~2 hours total</span>
+      <span id="section-complete-indicator"></span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 0 — WELCOME
+  ═══════════════════════════════════════════ -->
+  <div class="section-content active" id="section-0">
+    <div class="section-eyebrow">Module Introduction</div>
+    <h1 class="section-title">AI as Your Assessment Partner</h1>
+    <p class="section-subtitle">A hands-on exploration of how artificial intelligence can help you design better assessments and provide richer feedback — and how to do it responsibly.</p>
+
+    <div class="card navy">
+      <div class="card-label">Why This Matters</div>
+      <p>Artificial intelligence tools are reshaping what's possible in K–12 classrooms — but with that power comes responsibility. As future educators, you must be able to use AI as a thoughtful collaborator: leveraging its strengths, compensating for its limitations, and always keeping student learning and equity at the center.</p>
+      <p>This module is not about replacing your professional judgment. It's about expanding your toolkit.</p>
+    </div>
+
+    <h2>Learning Objectives</h2>
+    <p>By the end of this module, you will be able to:</p>
+
+    <div class="objectives-grid">
+      <div class="objective-item">
+        <div class="obj-number">1</div>
+        <div class="obj-text">Identify key ethical considerations when using AI tools for K–12 assessment design and evaluation</div>
+      </div>
+      <div class="objective-item">
+        <div class="obj-number">2</div>
+        <div class="obj-text">Apply effective prompt engineering strategies to generate high-quality, standards-aligned assessments using AI</div>
+      </div>
+      <div class="objective-item">
+        <div class="obj-number">3</div>
+        <div class="obj-text">Critically evaluate AI-generated assessments using established criteria for validity, fairness, and alignment</div>
+      </div>
+      <div class="objective-item">
+        <div class="obj-number">4</div>
+        <div class="obj-text">Use AI tools to generate formative feedback on student work while maintaining human oversight and judgment</div>
+      </div>
+      <div class="objective-item">
+        <div class="obj-number">5</div>
+        <div class="obj-text">Analyze AI-generated assessments and feedback for potential bias, equity concerns, and accessibility issues</div>
+      </div>
+      <div class="objective-item">
+        <div class="obj-number">6</div>
+        <div class="obj-text">Develop a personal, ethically grounded policy for integrating AI into your assessment practice</div>
+      </div>
+    </div>
+
+    <h2>How to Use This Module</h2>
+
+    <div class="card">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; text-align: center;">
+        <div>
+          <div style="font-size: 32px; margin-bottom: 8px;">📖</div>
+          <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Read & Reflect</div>
+          <div style="font-size: 13px; color: var(--muted);">Engage with key concepts and frameworks for ethical AI use</div>
+        </div>
+        <div>
+          <div style="font-size: 32px; margin-bottom: 8px;">🧪</div>
+          <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Practice in the Sandbox</div>
+          <div style="font-size: 13px; color: var(--muted);">Use live AI tools built into this module to practice real skills</div>
+        </div>
+        <div>
+          <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+          <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px;">Analyze & Critique</div>
+          <div style="font-size: 13px; color: var(--muted);">Evaluate AI outputs against quality criteria and identify limitations</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🔒</div>
+      <div class="callout-content">
+        <div class="callout-title">Privacy Notice</div>
+        <div class="callout-body">The AI practice tools embedded in this module use real AI models. <strong>Never enter real student data, names, or personally identifiable information</strong> into any AI tool — in this module or elsewhere. Use fictional student names and hypothetical scenarios throughout.</div>
+      </div>
+    </div>
+
+    <h2>AI Tools You Will Encounter</h2>
+    <p>This module focuses primarily on large language models (LLMs) like ChatGPT and Claude, as these are the most widely used AI tools in teacher workflows. You'll also be introduced to education-specific AI platforms:</p>
+
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-icon">🤖</div>
+        <div class="tool-name">Claude / ChatGPT</div>
+        <div class="tool-desc">General-purpose LLMs for drafting assessments, rubrics, and feedback</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🏫</div>
+        <div class="tool-name">MagicSchool AI</div>
+        <div class="tool-desc">Education-focused platform with 50+ teacher workflow tools</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📚</div>
+        <div class="tool-name">Diffit</div>
+        <div class="tool-desc">Differentiates readings and comprehension questions by level</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">⚡</div>
+        <div class="tool-name">Eduaide.Ai</div>
+        <div class="tool-desc">Generates lesson plans, exit tickets, formative checks, and rubrics</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">✏️</div>
+        <div class="tool-name">Brisk Teaching</div>
+        <div class="tool-desc">Chrome extension that grades, gives feedback, and creates tasks inline</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🧩</div>
+        <div class="tool-name">Formative / Khanmigo</div>
+        <div class="tool-desc">AI-assisted formative assessment with real-time student insights</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="reflection-box">
+      <div class="reflection-prompt">"Before we dive in — what's your current relationship with AI tools? What excites you most about using AI in assessment, and what makes you most nervous?"</div>
+      <textarea class="reflection-textarea" placeholder="Write your initial thoughts here... (3–5 sentences)" rows="4" id="r0-1"></textarea>
+    </div>
+
+    <div class="section-complete-bar">
+      <span class="section-progress-text">Complete this section to track your progress</span>
+      <button class="complete-btn" onclick="completeSection(0)">Mark Complete & Continue →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 1 — ETHICS
+  ═══════════════════════════════════════════ -->
+  <div class="section-content" id="section-1">
+    <div class="section-eyebrow">Section 1 of 4</div>
+    <h1 class="section-title">AI Ethics in Assessment</h1>
+    <p class="section-subtitle">Before using AI as an assessment tool, you must understand the ethical landscape — where AI helps, where it harms, and how your professional judgment is irreplaceable.</p>
+
+    <h2>What AI Can (and Cannot) Do for Assessment</h2>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;">
+      <div class="card teal">
+        <div class="card-label">AI Can Help With...</div>
+        <ul style="font-size: 14px; line-height: 1.8; padding-left: 18px; color: #1A3830;">
+          <li>Generating question banks quickly</li>
+          <li>Drafting rubric criteria</li>
+          <li>Differentiating assessment items</li>
+          <li>Identifying gaps in coverage</li>
+          <li>Producing first-draft feedback</li>
+          <li>Translating assessment language</li>
+          <li>Suggesting alternative formats</li>
+        </ul>
+      </div>
+      <div class="card rose">
+        <div class="card-label">AI Cannot Replace...</div>
+        <ul style="font-size: 14px; line-height: 1.8; padding-left: 18px; color: #4A1015;">
+          <li>Knowing your individual students</li>
+          <li>Understanding classroom context</li>
+          <li>Interpreting student intent</li>
+          <li>Relational feedback and encouragement</li>
+          <li>Judgment about content validity</li>
+          <li>Awareness of cultural nuance</li>
+          <li>Professional and ethical responsibility</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Five Ethical Principles for AI in Assessment</h2>
+    <p>These principles should guide every decision you make about using AI in your assessment practice:</p>
+
+    <div class="principles-grid">
+      <div class="principle-card p1">
+        <div class="principle-icon">⚖️</div>
+        <div class="principle-name">Validity & Alignment</div>
+        <div class="principle-desc">AI-generated assessments must still measure what you intend to measure. Always verify alignment to learning objectives and standards. AI does not know your instructional context.</div>
+      </div>
+      <div class="principle-card p2">
+        <div class="principle-icon">🌍</div>
+        <div class="principle-name">Equity & Fairness</div>
+        <div class="principle-desc">AI models can reflect and amplify biases in their training data. Assessments may inadvertently disadvantage students based on race, language, culture, or disability status. Active human review is essential.</div>
+      </div>
+      <div class="principle-card p3">
+        <div class="principle-icon">👁️</div>
+        <div class="principle-name">Transparency</div>
+        <div class="principle-desc">Students and families have a right to know when AI tools are used in their education. Be open about how AI is and isn't influencing decisions that affect students.</div>
+      </div>
+      <div class="principle-card p4">
+        <div class="principle-icon">🔐</div>
+        <div class="principle-name">Privacy & FERPA</div>
+        <div class="principle-desc">Never input real student data into AI tools. FERPA protects student educational records. Most commercial AI tools are not FERPA-compliant. Use only anonymized, hypothetical scenarios.</div>
+      </div>
+      <div class="principle-card p5">
+        <div class="principle-icon">🧑‍🏫</div>
+        <div class="principle-name">Human Oversight</div>
+        <div class="principle-desc">You are professionally and legally responsible for every assessment and grade in your classroom — regardless of how it was generated. AI is a tool. You are the professional.</div>
+      </div>
+    </div>
+
+    <div class="callout important">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-content">
+        <div class="callout-title">FERPA & Student Privacy — The Non-Negotiable</div>
+        <div class="callout-body">Under FERPA, student educational records are protected. Entering a student's name, grade, test scores, IEP details, behavior history, or any other identifying information into a non-approved AI tool is a potential FERPA violation. Always use fictional names and hypothetical scenarios when practicing with AI.</div>
+      </div>
+    </div>
+
+    <h2>Ethical Scenario Practice</h2>
+    <p>The following scenarios present real-world dilemmas you may face as a teacher. Read each scenario carefully and choose the best response.</p>
+
+    <!-- Scenario 1 -->
+    <div class="scenario-card" id="scenario-1">
+      <div class="scenario-header" onclick="toggleScenario('scenario-1')">
+        <div>
+          <div class="scenario-num">Scenario 1</div>
+          <div class="scenario-title">The Convenient Grader</div>
+        </div>
+        <div class="scenario-chevron">⌄</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-situation">
+          Maya is a first-year 7th grade English teacher with 120 students. She has a stack of 120 paragraph writing assignments to grade by Monday. A colleague suggests she paste all student paragraphs (with names removed) into ChatGPT and ask it to score each one against her rubric. It will take 20 minutes instead of 4 hours. Maya is tempted.
+        </div>
+        <div class="scenario-question">What should Maya do?</div>
+        <div class="scenario-options">
+          <div class="scenario-option" onclick="selectScenario('scenario-1', this, 'poor')">A) Go ahead — the names are removed, so there's no privacy issue. It saves time and the AI is pretty accurate.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-1', this, 'partial')">B) Use AI to score the papers, but personally review each score and change any that seem off before recording them.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-1', this, 'correct')">C) Use AI to generate initial feedback drafts and flag areas to look at, then do the actual scoring herself — using AI to support her review process, not replace it.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-1', this, 'partial')">D) Don't use AI at all. Grading is a professional responsibility that should never involve AI.</div>
+        </div>
+        <div class="scenario-feedback" id="fb-scenario-1"></div>
+      </div>
+    </div>
+
+    <!-- Scenario 2 -->
+    <div class="scenario-card" id="scenario-2">
+      <div class="scenario-header" onclick="toggleScenario('scenario-2')">
+        <div>
+          <div class="scenario-num">Scenario 2</div>
+          <div class="scenario-title">The Borrowed Test</div>
+        </div>
+        <div class="scenario-chevron">⌄</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-situation">
+          David is preparing a unit assessment on the Civil War for his 8th grade social studies class. He asks ChatGPT to "write a 20-question multiple choice test on the Civil War for 8th graders." ChatGPT returns a polished-looking assessment in 30 seconds. David copies it directly into Google Forms and sends it to students on Friday.
+        </div>
+        <div class="scenario-question">What critical errors did David make?</div>
+        <div class="scenario-options">
+          <div class="scenario-option" onclick="selectScenario('scenario-2', this, 'partial')">A) He used AI to create a test, which teachers shouldn't do — AI-generated assessments are inherently invalid.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-2', this, 'correct')">B) He used the output without reviewing it for alignment to his standards, instructional content, or potential bias — and without any human quality check.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-2', this, 'poor')">C) He made no errors. AI produces high-quality, unbiased content, and a teacher's time is better spent elsewhere.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-2', this, 'partial')">D) He should have used a paid AI tool instead of a free one for better quality results.</div>
+        </div>
+        <div class="scenario-feedback" id="fb-scenario-2"></div>
+      </div>
+    </div>
+
+    <!-- Scenario 3 -->
+    <div class="scenario-card" id="scenario-3">
+      <div class="scenario-header" onclick="toggleScenario('scenario-3')">
+        <div>
+          <div class="scenario-num">Scenario 3</div>
+          <div class="scenario-title">The Helpful Disclosure</div>
+        </div>
+        <div class="scenario-chevron">⌄</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-situation">
+          Jess teaches 5th grade math. She uses AI to create all of her weekly exit tickets and uses an AI tool to give students initial feedback on their written explanations. A parent emails asking for information about how Jess grades math explanations and what feedback process she uses.
+        </div>
+        <div class="scenario-question">How should Jess respond to the parent's question?</div>
+        <div class="scenario-options">
+          <div class="scenario-option" onclick="selectScenario('scenario-3', this, 'poor')">A) Keep it vague — parents don't need to know about every tool a teacher uses professionally.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-3', this, 'correct')">B) Be transparent: explain that AI assists in generating initial feedback and exit tickets, but that Jess personally reviews all feedback before it reaches students and makes all final grading decisions.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-3', this, 'partial')">C) Explain her rubric and feedback goals, but there's no need to specifically mention AI tools as they are just one small part of the process.</div>
+          <div class="scenario-option" onclick="selectScenario('scenario-3', this, 'poor')">D) Stop using AI tools for feedback immediately to avoid any complications with parent communication.</div>
+        </div>
+        <div class="scenario-feedback" id="fb-scenario-3"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="reflection-box">
+      <div class="reflection-prompt">"Which of the five ethical principles do you think will be most challenging to uphold in daily teaching practice? Why?"</div>
+      <textarea class="reflection-textarea" placeholder="Write your reflection here..." rows="4" id="r1-1"></textarea>
+    </div>
+
+    <div class="section-complete-bar">
+      <span class="section-progress-text">Section 1 of 4</span>
+      <button class="complete-btn" onclick="completeSection(1)">Complete Section & Continue →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 2 — CREATING ASSESSMENTS
+  ═══════════════════════════════════════════ -->
+  <div class="section-content" id="section-2">
+    <div class="section-eyebrow">Section 2 of 4</div>
+    <h1 class="section-title">Creating Assessments with AI</h1>
+    <p class="section-subtitle">AI is a powerful first-draft generator — but a poor final editor. In this section you'll learn how to write prompts that yield useful results and how to critically evaluate what AI produces.</p>
+
+    <h2>The Art of Prompt Engineering</h2>
+    <p>The quality of what AI produces is almost entirely determined by the quality of what you ask for. Vague prompts produce vague outputs. Specific, contextual prompts produce usable starting points.</p>
+
+    <div class="card amber">
+      <div class="card-label">The SCAPE Framework for Assessment Prompts</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px;">
+        <div style="font-size: 14px; line-height: 1.6;"><strong style="color: var(--amber);">S</strong>tandards — Specify the exact standard(s) being assessed</div>
+        <div style="font-size: 14px; line-height: 1.6;"><strong style="color: var(--amber);">C</strong>ontext — Name the grade level, course, and student population</div>
+        <div style="font-size: 14px; line-height: 1.6;"><strong style="color: var(--amber);">A</strong>ssessment type — Specify format (MC, short answer, rubric, etc.)</div>
+        <div style="font-size: 14px; line-height: 1.6;"><strong style="color: var(--amber);">P</strong>urpose — Is this formative or summative? What decisions will it inform?</div>
+        <div style="font-size: 14px; line-height: 1.6; grid-column: span 2;"><strong style="color: var(--amber);">E</strong>xclusions or constraints — What to avoid, include, or modify for your class</div>
+      </div>
+    </div>
+
+    <h2>Weak Prompt vs. Strong Prompt</h2>
+    <p>Compare how a vague versus a SCAPE-structured prompt yields very different outputs:</p>
+
+    <div class="prompt-comparison">
+      <div class="prompt-box weak">
+        <div class="prompt-box-header">❌ Weak Prompt</div>
+        <div class="prompt-box-body">Make a test about fractions for 5th grade.</div>
+        <div class="prompt-annotation">Problems:
+          <ul>
+            <li>No standard specified</li>
+            <li>No format specified</li>
+            <li>No purpose (formative/summative?)</li>
+            <li>No constraints or context</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prompt-box strong">
+        <div class="prompt-box-header">✓ Strong Prompt</div>
+        <div class="prompt-box-body">Create a 5-question formative assessment for a 5th grade math class on adding and subtracting fractions with unlike denominators (Missouri Learning Standard 5.NF.A.1). Include 2 multiple choice, 2 short answer, and 1 word problem set in a real-world context. Avoid food-related scenarios. Include an answer key with brief explanations.</div>
+        <div class="prompt-annotation">Strengths:
+          <ul>
+            <li>Standard explicitly named</li>
+            <li>Grade, purpose, and format specified</li>
+            <li>Constraint provided (no food)</li>
+            <li>Real-world context requested</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2>Activity: Improve This Prompt</h2>
+    <p>Below is a weak prompt. Rewrite it using the SCAPE framework before using the AI Sandbox below.</p>
+
+    <div class="card">
+      <div class="card-label">Weak Prompt to Improve</div>
+      <div style="font-family: 'Lora', serif; font-style: italic; font-size: 15px; color: var(--muted); margin-bottom: 16px;">
+        "Write a quiz about ecosystems for middle school."
+      </div>
+      <label style="font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 6px; display: block;">Your improved prompt:</label>
+      <textarea class="reflection-textarea" id="improved-prompt" placeholder="Rewrite this prompt using the SCAPE framework — be as specific as possible about the standard, grade, context, format, and constraints..." rows="5"></textarea>
+    </div>
+
+    <!-- AI SANDBOX 1 -->
+    <div class="sandbox">
+      <div class="sandbox-header">
+        <div style="display: flex; gap: 6px; margin-right: 14px;">
+          <div class="sandbox-dot" style="background: #FF5F57;"></div>
+          <div class="sandbox-dot" style="background: #FEBC2E;"></div>
+          <div class="sandbox-dot" style="background: #28C840;"></div>
+        </div>
+        <div class="sandbox-header-text">
+          <h3>🧪 AI Sandbox 1 — Assessment Generator</h3>
+          <p>Practice generating a standards-aligned assessment using AI. Then critically evaluate the output.</p>
+        </div>
+      </div>
+      <div class="sandbox-body">
+        <div class="fields-row">
+          <div class="field-group">
+            <label>Grade Level</label>
+            <select id="s1-grade">
+              <option value="">Select grade level...</option>
+              <option>Kindergarten</option>
+              <option>1st Grade</option>
+              <option>2nd Grade</option>
+              <option>3rd Grade</option>
+              <option>4th Grade</option>
+              <option>5th Grade</option>
+              <option>6th Grade</option>
+              <option>7th Grade</option>
+              <option>8th Grade</option>
+              <option>9th Grade</option>
+              <option>10th Grade</option>
+              <option>11th Grade</option>
+              <option>12th Grade</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Subject Area</label>
+            <input type="text" id="s1-subject" placeholder="e.g., 7th Grade Life Science">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Learning Standard or Objective</label>
+          <div class="field-hint">Be specific! Paste the exact standard code and description if possible.</div>
+          <input type="text" id="s1-standard" placeholder="e.g., MS-LS2-1: Analyze and interpret data to provide evidence for effects of resource availability...">
+        </div>
+        <div class="fields-row">
+          <div class="field-group">
+            <label>Assessment Type</label>
+            <select id="s1-type">
+              <option value="">Select type...</option>
+              <option>Formative (exit ticket, check for understanding)</option>
+              <option>Summative unit test</option>
+              <option>Performance task</option>
+              <option>Portfolio prompt</option>
+              <option>Short answer quiz</option>
+              <option>Multiple choice quiz</option>
+              <option>Mixed format assessment</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>DOK Level Target</label>
+            <select id="s1-dok">
+              <option value="">Select DOK level...</option>
+              <option>DOK 1 — Recall & Reproduction</option>
+              <option>DOK 2 — Skills & Concepts</option>
+              <option>DOK 3 — Strategic Thinking</option>
+              <option>DOK 4 — Extended Thinking</option>
+              <option>Mixed DOK levels (1–3)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Special Considerations</label>
+          <div class="field-hint">Any exclusions, accommodations to model, cultural contexts to include/avoid, or specific constraints?</div>
+          <textarea id="s1-constraints" placeholder="e.g., Avoid sports-themed contexts. Include one visual (describe it). Students have been studying Chapter 4 in Miller & Levine..." rows="2"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generateAssessment()" id="s1-btn">
+          <span>Generate Assessment</span> ✦
+        </button>
+        <div class="sandbox-output" id="s1-output">
+          <div class="output-label">AI-Generated Assessment</div>
+          <div class="output-box" id="s1-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Quality Review Checklist</h2>
+    <p>After generating an assessment with AI, run it through this checklist before using it with students. Check off each criterion as you verify it in the AI output above.</p>
+
+    <div class="checklist" id="checklist-1">
+      <div class="checklist-header">Assessment Quality Checklist</div>
+      <div class="checklist-item" id="chk-1">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-1', this)">
+        <div class="checklist-text"><strong>Alignment:</strong> All items clearly measure the intended learning objective or standard</div>
+      </div>
+      <div class="checklist-item" id="chk-2">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-2', this)">
+        <div class="checklist-text"><strong>Cognitive Demand:</strong> Questions require appropriate level of thinking (not all recall/DOK 1)</div>
+      </div>
+      <div class="checklist-item" id="chk-3">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-3', this)">
+        <div class="checklist-text"><strong>Clarity:</strong> Instructions and questions are unambiguous and grade-level appropriate</div>
+      </div>
+      <div class="checklist-item" id="chk-4">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-4', this)">
+        <div class="checklist-text"><strong>Bias Check:</strong> No cultural, racial, gender, or socioeconomic bias evident in scenarios, names, or examples</div>
+      </div>
+      <div class="checklist-item" id="chk-5">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-5', this)">
+        <div class="checklist-text"><strong>Accessibility:</strong> Language is accessible; no unnecessary complexity that could disadvantage ELL students or students with reading challenges</div>
+      </div>
+      <div class="checklist-item" id="chk-6">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-6', this)">
+        <div class="checklist-text"><strong>Accuracy:</strong> All facts, answer keys, and explanations are correct</div>
+      </div>
+      <div class="checklist-item" id="chk-7">
+        <input type="checkbox" onchange="updateChecklist('checklist-1', 'chk-7', this)">
+        <div class="checklist-text"><strong>Instructional Match:</strong> Assessment reflects what students have actually been taught</div>
+      </div>
+      <div class="checklist-score" id="checklist-1-score">
+        Checked: <span id="checklist-1-count">0 / 7</span>
+      </div>
+    </div>
+
+    <div class="reflection-box">
+      <div class="reflection-prompt">"What did the AI do well? What would you need to change before using this assessment with real students? What does this tell you about how AI should fit into your assessment workflow?"</div>
+      <textarea class="reflection-textarea" placeholder="Reflect on your AI sandbox experience..." rows="5" id="r2-1"></textarea>
+    </div>
+
+    <div class="section-complete-bar">
+      <span class="section-progress-text">Section 2 of 4</span>
+      <button class="complete-btn" onclick="completeSection(2)">Complete Section & Continue →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 3 — EVALUATING STUDENT WORK
+  ═══════════════════════════════════════════ -->
+  <div class="section-content" id="section-3">
+    <div class="section-eyebrow">Section 3 of 4</div>
+    <h1 class="section-title">Evaluating Student Work with AI</h1>
+    <p class="section-subtitle">AI can help you generate faster, more consistent first-draft feedback — but it can also miss the most important things a student needs to hear. Your professional judgment transforms AI output into meaningful guidance.</p>
+
+    <div class="callout warn">
+      <div class="callout-icon">🔒</div>
+      <div class="callout-content">
+        <div class="callout-title">Privacy Reminder Before You Begin</div>
+        <div class="callout-body">The two AI sandboxes in this section ask you to input student work and rubrics. Use only <strong>fictional student names</strong> and <strong>hypothetical or sample responses</strong>. Never paste real student work into any AI tool without explicit, documented institutional approval.</div>
+      </div>
+    </div>
+
+    <h2>AI-Assisted Feedback: Possibilities and Limits</h2>
+    <p>AI can process a rubric and generate criterion-by-criterion feedback on student writing faster than any human. This has real value — particularly for formative feedback at scale. But there are significant limitations you must account for:</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;">
+      <div class="card teal">
+        <div class="card-label">AI-Assisted Feedback Can...</div>
+        <ul style="font-size: 14px; line-height: 1.85; padding-left: 18px; color: #1A3830;">
+          <li>Apply rubric criteria consistently</li>
+          <li>Identify surface-level errors quickly</li>
+          <li>Generate sentence starters for feedback</li>
+          <li>Flag missing components</li>
+          <li>Scale feedback across many submissions</li>
+          <li>Produce suggestions in multiple languages</li>
+        </ul>
+      </div>
+      <div class="card rose">
+        <div class="card-label">AI-Assisted Feedback Cannot...</div>
+        <ul style="font-size: 14px; line-height: 1.85; padding-left: 18px; color: #4A1015;">
+          <li>Understand a student's learning journey</li>
+          <li>Recognize growth from a prior draft</li>
+          <li>Gauge student emotional state or confidence</li>
+          <li>Identify misunderstood instruction</li>
+          <li>Detect creative risk-taking or voice</li>
+          <li>Provide meaningful relational encouragement</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>The Rubric Clarity Principle</h2>
+    <p>AI evaluates student work by matching it to rubric language. <strong>If your rubric is vague, the AI feedback will be vague.</strong> The process of using AI for feedback forces you to write better rubrics — because the AI will expose every ambiguity.</p>
+
+    <div class="callout tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-content">
+        <div class="callout-title">Rubric Best Practice</div>
+        <div class="callout-body">Before using AI to evaluate student work, ask yourself: could two different teachers applying this rubric independently arrive at the same score? If not, your rubric needs more specific, behavioral language. AI will amplify whatever ambiguity exists in your criteria.</div>
+      </div>
+    </div>
+
+    <!-- AI SANDBOX 2 — STUDENT WORK EVALUATOR -->
+    <div class="sandbox">
+      <div class="sandbox-header">
+        <div style="display: flex; gap: 6px; margin-right: 14px;">
+          <div class="sandbox-dot" style="background: #FF5F57;"></div>
+          <div class="sandbox-dot" style="background: #FEBC2E;"></div>
+          <div class="sandbox-dot" style="background: #28C840;"></div>
+        </div>
+        <div class="sandbox-header-text">
+          <h3>🧪 AI Sandbox 2 — Student Work Evaluator</h3>
+          <p>Paste a rubric and a sample student response to receive AI-generated feedback. Use fictional content only.</p>
+        </div>
+      </div>
+      <div class="sandbox-body">
+
+        <div class="sample-toggle" onclick="toggleSample('sample-rubric')">
+          ▶ Load a sample rubric to get started
+        </div>
+        <div class="sample-content" id="sample-rubric">
+          <strong>Sample Rubric: Persuasive Paragraph (8th Grade ELA)</strong><br><br>
+          <strong>Claim (4 pts):</strong> 4=Clear, debatable claim in first sentence; 3=Claim present but somewhat unclear; 2=Claim vague or buried; 1=No identifiable claim<br>
+          <strong>Evidence (4 pts):</strong> 4=2+ specific, relevant pieces of evidence cited; 3=1 strong piece of evidence; 2=Evidence present but weak or irrelevant; 1=No evidence provided<br>
+          <strong>Reasoning (4 pts):</strong> 4=Clearly explains how evidence supports claim; 3=Some connection made but incomplete; 2=Evidence listed but not explained; 1=No reasoning provided<br>
+          <strong>Counterargument (4 pts):</strong> 4=Addresses and refutes counterargument effectively; 3=Acknowledges counterargument but weak rebuttal; 2=Mentions opposing view without engaging; 1=No counterargument addressed<br>
+          <strong>Conventions (4 pts):</strong> 4=No errors in grammar, spelling, or punctuation; 3=1–2 minor errors; 2=3–4 errors that affect readability; 1=Frequent errors that impede meaning
+        </div>
+
+        <div class="field-group" style="margin-top: 16px;">
+          <label>Rubric</label>
+          <div class="field-hint">Paste your rubric criteria here. The more specific, the better the feedback.</div>
+          <textarea id="s2-rubric" placeholder="Paste or type your rubric here..." rows="6"></textarea>
+        </div>
+
+        <div class="sample-toggle" onclick="toggleSample('sample-student')">
+          ▶ Load a sample student response
+        </div>
+        <div class="sample-content" id="sample-student">
+          <strong>Sample Student Response (Alex M., fictional):</strong><br><br>
+          Schools should start later in the morning because teenagers need more sleep. Studies show that teenagers need at least 8-10 hours of sleep per night, but most schools start at 7:30 or 8:00 AM which means students have to wake up at 6 AM or earlier. When students don't get enough sleep they have trouble concentrating and their grades suffer. One study found that schools that moved start times to 8:30 AM saw grades go up. Some people say starting school later would mess up after-school activities and parent schedules, but students learning better is more important than convenience. Schools should make this change for the benefit of their students.
+        </div>
+
+        <div class="field-group" style="margin-top: 16px;">
+          <label>Student Work Sample</label>
+          <div class="field-hint">Paste a fictional or hypothetical student response. Do not use real student work.</div>
+          <textarea id="s2-student" placeholder="Paste or write the student work sample here..." rows="6"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Feedback Focus (Optional)</label>
+          <select id="s2-focus">
+            <option value="">No specific focus — evaluate all criteria</option>
+            <option>Focus primarily on growth areas</option>
+            <option>Focus on strengths first, then areas for growth</option>
+            <option>Generate feedback suitable for English Language Learner</option>
+            <option>Generate feedback suitable for a student with reading challenges</option>
+            <option>Generate brief feedback (2–3 sentences per criterion)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" onclick="evaluateStudentWork()" id="s2-btn">
+          Generate AI Feedback ✦
+        </button>
+
+        <div class="sandbox-output" id="s2-output">
+          <div class="output-label">AI-Generated Feedback</div>
+          <div class="output-box" id="s2-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>AI Feedback Analysis Activity</h2>
+    <p>After reviewing the AI-generated feedback above, complete the following analysis:</p>
+
+    <div class="reflection-box">
+      <div class="reflection-prompt">1. What did the AI feedback do well? Where was it specific, fair, and actionable?</div>
+      <textarea class="reflection-textarea" placeholder="Be specific — reference actual feedback the AI generated..." rows="3" id="r3-1"></textarea>
+    </div>
+
+    <div class="reflection-box">
+      <div class="reflection-prompt">2. What important things did the AI miss that a teacher would notice? Think about student voice, emotional tone, growth evidence, or instructional context.</div>
+      <textarea class="reflection-textarea" placeholder="Consider what only a teacher — who knows this student — could provide..." rows="3" id="r3-2"></textarea>
+    </div>
+
+    <!-- AI SANDBOX 3 — BIAS ANALYZER -->
+    <div class="sandbox">
+      <div class="sandbox-header">
+        <div style="display: flex; gap: 6px; margin-right: 14px;">
+          <div class="sandbox-dot" style="background: #FF5F57;"></div>
+          <div class="sandbox-dot" style="background: #FEBC2E;"></div>
+          <div class="sandbox-dot" style="background: #28C840;"></div>
+        </div>
+        <div class="sandbox-header-text">
+          <h3>🔍 AI Sandbox 3 — Bias & Equity Analyzer</h3>
+          <p>Paste an assessment question or prompt to receive an AI analysis of potential bias, accessibility, and equity concerns.</p>
+        </div>
+      </div>
+      <div class="sandbox-body">
+        <div class="field-group">
+          <label>Assessment Question or Prompt</label>
+          <div class="field-hint">Paste any assessment item — from your Sandbox 1 output or one you find elsewhere. AI will analyze it for potential issues.</div>
+          <textarea id="s3-question" placeholder="Paste an assessment question, prompt, or task here for analysis..." rows="5"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Student Population</label>
+          <div class="field-hint">Brief description helps the AI give more relevant analysis.</div>
+          <input type="text" id="s3-population" placeholder="e.g., Diverse urban 8th grade, 40% ELL students, Title I school">
+        </div>
+        <button class="btn btn-amber" onclick="analyzeBias()" id="s3-btn">
+          Analyze for Bias & Equity ✦
+        </button>
+        <div class="sandbox-output" id="s3-output">
+          <div class="output-label">Bias & Equity Analysis</div>
+          <div class="output-box" id="s3-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💭</div>
+      <div class="callout-content">
+        <div class="callout-title">Important Limitation</div>
+        <div class="callout-body">AI bias analysis has its own limitations — it may identify issues that aren't real problems and miss issues that are. Use AI bias analysis as a <em>starting point for your own thinking</em>, not a definitive audit. Ideally, assessments are reviewed by diverse human colleagues as well.</div>
+      </div>
+    </div>
+
+    <div class="section-complete-bar">
+      <span class="section-progress-text">Section 3 of 4</span>
+      <button class="complete-btn" onclick="completeSection(3)">Complete Section & Continue →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 4 — BEST PRACTICES & SYNTHESIS
+  ═══════════════════════════════════════════ -->
+  <div class="section-content" id="section-4">
+    <div class="section-eyebrow">Section 4 of 4</div>
+    <h1 class="section-title">Best Practices & Synthesis</h1>
+    <p class="section-subtitle">Now that you've practiced with AI tools for both creating and evaluating assessments, it's time to build a sustainable, ethical framework for AI in your future classroom.</p>
+
+    <h2>The Human-AI Assessment Cycle</h2>
+    <p>Effective AI integration in assessment isn't a replacement workflow — it's a collaboration cycle. Here's a framework for how that works:</p>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="workflow-num">1</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Define Learning First</div>
+          <div class="workflow-desc">Identify the standard, learning objective, and purpose of the assessment before ever opening an AI tool. AI cannot do this for you — and if you skip this step, nothing AI produces will be valid.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">2</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Craft a SCAPE Prompt</div>
+          <div class="workflow-desc">Using the SCAPE framework, write a detailed, specific prompt. Include the standard, grade context, format, DOK level, and any constraints. Your prompt is your professional design decision.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">3</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Generate, Don't Accept</div>
+          <div class="workflow-desc">Use AI to generate a first draft. Treat it as raw material, not a finished product. Expect to revise significantly. The AI doesn't know your students, your context, or your classroom culture.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">4</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Apply the Quality Checklist</div>
+          <div class="workflow-desc">Run every AI-generated assessment through the 7-point quality checklist. Check alignment, cognitive demand, clarity, bias, accessibility, accuracy, and instructional match.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">5</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Humanize the Feedback</div>
+          <div class="workflow-desc">When using AI-generated feedback, always add a personal, student-specific note. Reference something you've observed about this learner. This is the difference between a grade and a relationship.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">6</div>
+        <div class="workflow-content">
+          <div class="workflow-title">Document Your Process</div>
+          <div class="workflow-desc">Note which tools you used, how you modified AI output, and how you verified accuracy. This protects you professionally and models transparency for students.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Classroom Policy Considerations</h2>
+    <p>As a teacher, you will need to navigate AI policies at multiple levels: your school district, your building, and your own classroom. Here are key questions to think through:</p>
+
+    <div class="card">
+      <div class="card-label" style="color: var(--navy);">Policy Questions to Ask</div>
+      <ul style="font-size: 14px; line-height: 2; padding-left: 20px; color: var(--text);">
+        <li>What is my district's official policy on AI tools for staff and student use?</li>
+        <li>Are the AI tools I'm using FERPA-compliant? (Check with your technology coordinator)</li>
+        <li>Will I tell students when assessments were partially generated with AI? Should I?</li>
+        <li>How will I explain to parents that AI assists — but doesn't replace — my professional feedback?</li>
+        <li>What documentation do I need to maintain about my AI-assisted assessment practices?</li>
+        <li>How do I prevent over-reliance on AI that erodes my own pedagogical skills?</li>
+      </ul>
+    </div>
+
+    <h2>Module Knowledge Check</h2>
+    <p>Test your understanding of key concepts from this module. Select the best answer for each question.</p>
+
+    <div class="quiz-question">
+      <div class="quiz-q-number">Question 1</div>
+      <div class="quiz-q-text">A teacher wants to use AI to give formative feedback on student essays. Which action best reflects ethical AI use?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q1', this, false, 'AI scoring is not inherently unethical, but this option removes any human oversight — which is the core problem.')">
+          <input type="radio" name="q1"> Paste all student essays (with names replaced by numbers) into ChatGPT and use the AI scores directly
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q1', this, true, 'Correct! Using AI as a first-draft feedback generator and then reviewing and personalizing each response preserves human oversight, maintains validity, and honors the student-teacher relationship.')">
+          <input type="radio" name="q1"> Use AI to generate initial feedback drafts, then personally review and revise each one before sharing with students
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q1', this, false, 'FERPA does not have a numbers-vs-names provision. Student work is an educational record regardless of how it is labeled.')">
+          <input type="radio" name="q1"> Use AI only if student names are removed, as FERPA only protects named student records
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q1', this, false, 'While caution is warranted, avoiding AI entirely is not the only ethical option. The issue is how it is used, not whether it is used at all.')">
+          <input type="radio" name="q1"> Avoid using AI for any kind of student work evaluation, as it is not FERPA-compliant
+        </div>
+      </div>
+      <div class="quiz-feedback" id="q1-fb"></div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q-number">Question 2</div>
+      <div class="quiz-q-text">What does the "C" in the SCAPE prompt engineering framework stand for?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q2', this, false, 'Cognitive demand is important in assessment design, but it is not what C stands for in SCAPE.')">
+          <input type="radio" name="q2"> Cognitive demand
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q2', this, true, 'Correct! Context means providing grade level, course, subject, and relevant details about your student population so the AI can generate appropriately targeted output.')">
+          <input type="radio" name="q2"> Context (grade level, course, student population)
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q2', this, false, 'Criteria is important but not the C in the SCAPE framework as presented in this module.')">
+          <input type="radio" name="q2"> Criteria
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q2', this, false, 'Complexity is not a component of the SCAPE framework.')">
+          <input type="radio" name="q2"> Complexity level
+        </div>
+      </div>
+      <div class="quiz-feedback" id="q2-fb"></div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q-number">Question 3</div>
+      <div class="quiz-q-text">Which of the following is the most accurate statement about AI and bias in assessment?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q3', this, false, 'AI tools regularly exhibit bias, particularly around race, language, culture, and socioeconomic context. This is well-documented in the research.')">
+          <input type="radio" name="q3"> AI tools are bias-free because they are based on objective data
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q3', this, false, 'Human-created assessments can absolutely also contain bias. The issue is not unique to AI.')">
+          <input type="radio" name="q3"> AI-generated assessments always contain more bias than human-created ones
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q3', this, true, 'Correct! AI models reflect the biases present in their training data. Human teachers must actively review AI-generated content for potential bias before using it with diverse student populations.')">
+          <input type="radio" name="q3"> AI can reflect and amplify biases from its training data, requiring active human review for equity concerns
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q3', this, false, 'While AI bias analysis can surface useful issues, AI tools themselves are not fully reliable bias checkers. Human judgment is still essential.')">
+          <input type="radio" name="q3"> Teachers can fully rely on AI bias-detection tools to identify all equity concerns in an assessment
+        </div>
+      </div>
+      <div class="quiz-feedback" id="q3-fb"></div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q-number">Question 4</div>
+      <div class="quiz-q-text">A new teacher generates a unit test using AI and notices that all of the word problems involve going to restaurants, shopping malls, and vacation trips. Why is this a potential equity concern?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q4', this, false, 'AI generating these contexts is common — but the issue is not where it comes from, it is the potential impact on students.')">
+          <input type="radio" name="q4"> It shows the AI is pulling from biased commercial sources
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q4', this, false, 'These contexts are technically accessible to most students in terms of reading level — but that is not the equity concern here.')">
+          <input type="radio" name="q4"> The reading level of these prompts may be too high for ELL students
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q4', this, true, 'Correct! Students who have limited or no experience with these contexts — due to poverty, cultural background, or other factors — may face an unfair disadvantage that has nothing to do with their mastery of the content being assessed.')">
+          <input type="radio" name="q4"> Students from lower-income or different cultural backgrounds may be unfamiliar with these contexts, creating construct-irrelevant variance
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q4', this, false, 'These are common, relatable real-world scenarios. The equity concern is not about them being too abstract — quite the opposite.')">
+          <input type="radio" name="q4"> The contexts are too abstract and not grounded in real-world experiences students have
+        </div>
+      </div>
+      <div class="quiz-feedback" id="q4-fb"></div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q-number">Question 5</div>
+      <div class="quiz-q-text">Which of the following best represents the role of a teacher when AI is used in the assessment process?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="answerQuiz('q5', this, false, 'This characterization misrepresents AI — it is a powerful tool, but it is not the primary driver of quality assessment. The teacher is.')">
+          <input type="radio" name="q5"> The teacher becomes a secondary reviewer after AI does the primary work
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q5', this, false, 'This is an overly restrictive view. AI can add genuine value when used thoughtfully with human oversight.')">
+          <input type="radio" name="q5"> The teacher should avoid all AI tools to preserve the integrity of professional assessment
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q5', this, true, 'Correct! The teacher retains full professional authority and responsibility. AI accelerates and supports aspects of the workflow, but every decision about what students experience and how their work is evaluated remains the teacher\'s responsibility.')">
+          <input type="radio" name="q5"> The teacher remains the professional authority responsible for all assessment decisions, with AI as a tool that augments — not replaces — that judgment
+        </div>
+        <div class="quiz-option" onclick="answerQuiz('q5', this, false, 'Teachers and AI are not equal partners. The teacher has professional, ethical, and legal responsibility that AI cannot share.')">
+          <input type="radio" name="q5"> The teacher and AI are equal partners in the assessment process, each contributing equally
+        </div>
+      </div>
+      <div class="quiz-feedback" id="q5-fb"></div>
+    </div>
+
+    <div id="quiz-score-box" style="display:none; background: var(--teal-light); border: 1px solid #9ACFC4; border-radius: var(--radius-sm); padding: 16px 20px; margin-top: 4px;">
+      <div style="font-weight: 600; color: var(--teal); margin-bottom: 4px;">Quiz Complete!</div>
+      <div id="quiz-score-text" style="font-size: 14px; color: #1A5040;"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Draft Your Personal AI-in-Assessment Policy</h2>
+    <p>Based on everything you've learned in this module, draft a brief personal policy statement that you would use to guide your own AI-assisted assessment practice as a classroom teacher. Think of this as a professional commitment to yourself and your future students.</p>
+
+    <div class="card amber">
+      <div class="card-label">Consider Including...</div>
+      <ul style="font-size: 14px; line-height: 1.9; padding-left: 18px; color: #4A2000;">
+        <li>What AI tools you will and won't use for assessment tasks</li>
+        <li>How you will protect student privacy</li>
+        <li>How you will verify quality and alignment of AI-generated content</li>
+        <li>How you will be transparent with students and families</li>
+        <li>How you will ensure equity and avoid bias</li>
+        <li>How you will maintain your own professional skills even as AI assists</li>
+      </ul>
+    </div>
+
+    <textarea class="reflection-textarea" style="min-height: 160px; font-size: 15px;" placeholder="My Personal AI-in-Assessment Policy Statement:&#10;&#10;As a classroom teacher, I commit to using AI tools in my assessment practice in the following ways..." rows="8" id="policy-draft"></textarea>
+
+    <div class="divider"></div>
+
+    <div class="cert-container" id="cert-container" style="display: none;">
+      <div class="cert-icon">🏆</div>
+      <div class="cert-title">Module Complete</div>
+      <div class="cert-subtitle">You've completed <em>AI as Your Assessment Partner</em></div>
+      <p style="color: rgba(255,255,255,0.75); position: relative; font-size: 14px; max-width: 460px; margin: 0 auto;">You've explored the ethical dimensions of AI in assessment, practiced generating standards-aligned assessments, evaluated student work with AI assistance, and drafted a personal policy grounded in professional values. Well done.</p>
+    </div>
+
+    <div class="section-complete-bar">
+      <span class="section-progress-text">Section 4 of 4 — Final Section</span>
+      <button class="complete-btn" onclick="completeSection(4)" id="final-complete-btn">Complete Module ✦</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const sectionNames = [
+  'Welcome & Objectives',
+  'AI Ethics in Assessment',
+  'Creating Assessments with AI',
+  'Evaluating Student Work with AI',
+  'Best Practices & Synthesis'
+];
+
+let completedSections = new Set();
+let currentSection = 0;
+let quizAnswered = new Set();
+let checklistCounts = { 'checklist-1': 0 };
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showSection(idx) {
+  document.querySelectorAll('.section-content').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.nav-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  currentSection = idx;
+  document.getElementById('current-section-name').textContent = sectionNames[idx];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function completeSection(idx) {
+  completedSections.add(idx);
+  const navItem = document.getElementById(`nav-${idx}`);
+  if (navItem) {
+    navItem.classList.add('completed');
+    navItem.querySelector('.nav-icon').textContent = '✓';
+  }
+  updateProgress();
+  if (idx < 4) {
+    setTimeout(() => showSection(idx + 1), 200);
+  } else {
+    document.getElementById('cert-container').style.display = 'block';
+    document.getElementById('cert-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const btn = document.querySelector(`#section-${idx} .complete-btn`);
+  if (btn) {
+    btn.textContent = '✓ Section Complete';
+    btn.classList.add('done');
+    btn.disabled = true;
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((completedSections.size / 5) * 100);
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════
+// SCENARIOS
+// ═══════════════════════════════════════════
+function toggleScenario(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+const scenarioFeedback = {
+  'scenario-1': {
+    correct: '✓ Strong choice. This approach uses AI as a tool to support the teacher\'s workflow without replacing professional judgment. The AI flags areas to examine, but Maya scores the work herself — preserving validity, maintaining accountability, and ensuring feedback is grounded in her knowledge of her students.',
+    partial: '◎ This is a reasonable middle ground, but there are still concerns. If Maya is changing scores to "fix" AI scores rather than scoring independently, she may introduce inconsistency. A better approach is to use AI to help focus her attention, then score independently. Also consider: is pasting student paragraphs into ChatGPT FERPA-compliant at your institution?',
+    poor: '✗ This approach has two significant problems: (1) It removes human judgment from the scoring process entirely — Maya has professional and legal responsibility for grades she assigns, (2) Even without names, student work may constitute an educational record under FERPA. This approach also risks validity if the AI misapplies the rubric.'
+  },
+  'scenario-2': {
+    correct: '✓ Exactly right. David\'s error was not using AI — it was using AI output without review. He had no idea if the questions aligned to his standards, matched his instruction, or contained errors or bias. A professionally responsible approach: generate with AI, then rigorously review and revise before use.',
+    partial: '◎ This is partially right — there are serious validity concerns here. But "AI-generated assessments are inherently invalid" is too strong. They can be valid if properly reviewed and revised. The problem is uncritical, unreviewed use.',
+    poor: '✗ This is incorrect. AI tools produce outputs that reflect patterns in training data — they can and do contain errors, outdated information, cultural bias, and misalignment to specific standards. The quality of AI output cannot be assumed without human review.'
+  },
+  'scenario-3': {
+    correct: '✓ This is the right approach. Transparency does not mean overwhelming parents with technical details — it means being honest about how professional tools influence decisions that affect their child. Jess can explain the process clearly, emphasize her oversight role, and invite questions. This builds trust.',
+    partial: '◎ Reasonable, but transparency is actually important here. When AI influences the feedback a student receives, families do have a reasonable interest in knowing that. Jess doesn\'t need to over-explain, but a brief mention of her workflow — including AI assistance and human review — is the more transparent choice.',
+    poor: '✗ This response avoids the harder professional conversation rather than navigating it thoughtfully. Avoiding AI entirely is not necessary. Being transparent with parents about AI\'s supporting role — and Jess\'s oversight — is actually the more professionally sustainable approach.'
+  }
+};
+
+function selectScenario(scenarioId, optionEl, type) {
+  const body = document.querySelector(`#${scenarioId} .scenario-body`);
+  const options = body.querySelectorAll('.scenario-option');
+  options.forEach(o => o.classList.remove('selected-correct', 'selected-partial', 'selected-poor'));
+
+  const classMap = { correct: 'selected-correct', partial: 'selected-partial', poor: 'selected-poor' };
+  optionEl.classList.add(classMap[type]);
+
+  const fb = document.getElementById(`fb-${scenarioId}`);
+  fb.textContent = scenarioFeedback[scenarioId][type];
+  fb.className = 'scenario-feedback show';
+  const fbClassMap = { correct: 'feedback-correct', partial: 'feedback-partial', poor: 'feedback-poor' };
+  fb.classList.add(fbClassMap[type]);
+}
+
+// ═══════════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════════
+function updateChecklist(checklistId, itemId, checkbox) {
+  const item = document.getElementById(itemId);
+  item.classList.toggle('checked', checkbox.checked);
+
+  const checklist = document.getElementById(checklistId);
+  const checked = checklist.querySelectorAll('input:checked').length;
+  const total = checklist.querySelectorAll('input[type="checkbox"]').length;
+  document.getElementById(`${checklistId}-count`).textContent = `${checked} / ${total}`;
+}
+
+// ═══════════════════════════════════════════
+// SAMPLE TOGGLE
+// ═══════════════════════════════════════════
+function toggleSample(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+
+  if (el.classList.contains('show')) {
+    if (id === 'sample-rubric') {
+      const text = document.getElementById('s2-rubric');
+      text.value = `Persuasive Paragraph Rubric (8th Grade ELA)
+
+Claim (4 pts): 
+4 = Clear, debatable claim in first sentence
+3 = Claim present but somewhat unclear
+2 = Claim vague or buried in the paragraph
+1 = No identifiable claim
+
+Evidence (4 pts):
+4 = 2+ specific, relevant pieces of evidence cited
+3 = 1 strong piece of evidence
+2 = Evidence present but weak or irrelevant
+1 = No evidence provided
+
+Reasoning (4 pts):
+4 = Clearly explains how evidence supports claim
+3 = Some connection made but incomplete
+2 = Evidence listed but not explained
+1 = No reasoning provided
+
+Counterargument (4 pts):
+4 = Addresses and refutes a counterargument effectively
+3 = Acknowledges counterargument but weak rebuttal
+2 = Mentions opposing view without engaging
+1 = No counterargument addressed
+
+Conventions (4 pts):
+4 = No errors in grammar, spelling, or punctuation
+3 = 1-2 minor errors
+2 = 3-4 errors that affect readability
+1 = Frequent errors that impede meaning`;
+    }
+    if (id === 'sample-student') {
+      const text = document.getElementById('s2-student');
+      text.value = `Student: Alex M. (fictional)
+
+Schools should start later in the morning because teenagers need more sleep. Studies show that teenagers need at least 8-10 hours of sleep per night, but most schools start at 7:30 or 8:00 AM which means students have to wake up at 6 AM or earlier. When students don't get enough sleep they have trouble concentrating and their grades suffer. One study found that schools that moved start times to 8:30 AM saw grades go up. Some people say starting school later would mess up after-school activities and parent schedules, but students learning better is more important than convenience. Schools should make this change for the benefit of their students.`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════
+const quizAnswers = {};
+
+function answerQuiz(qid, optionEl, isCorrect, explanation) {
+  if (quizAnswers[qid] !== undefined) return;
+  quizAnswers[qid] = isCorrect;
+
+  const questionEl = optionEl.closest('.quiz-question');
+  questionEl.querySelectorAll('.quiz-option').forEach(o => {
+    o.style.pointerEvents = 'none';
+  });
+
+  optionEl.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+  const fb = document.getElementById(`${qid}-fb`);
+  fb.textContent = (isCorrect ? '✓ ' : '✗ ') + explanation;
+  fb.className = `quiz-feedback show ${isCorrect ? 'correct-fb' : 'incorrect-fb'}`;
+
+  quizAnswered.add(qid);
+  if (quizAnswered.size === 5) {
+    const score = Object.values(quizAnswers).filter(Boolean).length;
+    const scoreBox = document.getElementById('quiz-score-box');
+    const scoreText = document.getElementById('quiz-score-text');
+    scoreBox.style.display = 'block';
+    scoreText.textContent = `You answered ${score} out of 5 questions correctly. ${
+      score === 5 ? 'Excellent work — strong understanding of all module concepts!' :
+      score >= 3 ? 'Good understanding overall. Review any questions you missed before completing the module.' :
+      'Review the module sections and retry before completing. Focus especially on the ethics and quality review frameworks.'
+    }`;
+    scoreBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// ═══════════════════════════════════════════
+// AI API CALLS
+// ═══════════════════════════════════════════
+async function callClaude(prompt, systemPrompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: systemPrompt || "You are an experienced K-12 curriculum and assessment specialist helping pre-service teachers learn about AI-assisted assessment design.",
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+function setLoading(outputId, resultId, btnId, loading) {
+  const output = document.getElementById(outputId);
+  const result = document.getElementById(resultId);
+  const btn = document.getElementById(btnId);
+
+  if (loading) {
+    output.className = 'sandbox-output show';
+    result.innerHTML = '<div class="loading-state"><div class="spinner"></div> Generating response...</div>';
+    btn.disabled = true;
+  } else {
+    btn.disabled = false;
+  }
+}
+
+async function generateAssessment() {
+  const grade = document.getElementById('s1-grade').value;
+  const subject = document.getElementById('s1-subject').value;
+  const standard = document.getElementById('s1-standard').value;
+  const type = document.getElementById('s1-type').value;
+  const dok = document.getElementById('s1-dok').value;
+  const constraints = document.getElementById('s1-constraints').value;
+
+  if (!grade || !subject || !standard || !type) {
+    alert('Please fill in at least Grade Level, Subject, Standard, and Assessment Type.');
+    return;
+  }
+
+  setLoading('s1-output', 's1-result', 's1-btn', true);
+
+  try {
+    const prompt = `Create a ${type} for a ${grade} ${subject} class.
+
+Learning Standard: ${standard}
+DOK Level Target: ${dok || 'Appropriate mix for grade level'}
+${constraints ? `Special Considerations: ${constraints}` : ''}
+
+Requirements:
+- Include 4-6 assessment items appropriate to the grade level and standard
+- Target the specified DOK level(s)
+- Include clear student instructions
+- Include an answer key or scoring guide
+- Format it as a ready-to-use classroom assessment
+
+Important: This is for an educator training exercise. Generate a high-quality, realistic assessment that a teacher could review and use as a strong starting point.`;
+
+    const result = await callClaude(prompt,
+      "You are an experienced K-12 curriculum designer and assessment specialist. Generate high-quality, standards-aligned assessment content. Be specific, clear, and pedagogically sound. Format responses cleanly with clear headings.");
+
+    document.getElementById('s1-result').textContent = result;
+  } catch (err) {
+    document.getElementById('s1-result').textContent = 'Error generating assessment: ' + err.message + '\n\nPlease check your connection and try again.';
+  }
+
+  setLoading('s1-output', 's1-result', 's1-btn', false);
+}
+
+async function evaluateStudentWork() {
+  const rubric = document.getElementById('s2-rubric').value;
+  const studentWork = document.getElementById('s2-student').value;
+  const focus = document.getElementById('s2-focus').value;
+
+  if (!rubric || !studentWork) {
+    alert('Please provide both a rubric and a student work sample.');
+    return;
+  }
+
+  setLoading('s2-output', 's2-result', 's2-btn', true);
+
+  try {
+    const focusInstruction = focus ? `\nFeedback Style: ${focus}` : '';
+    const prompt = `You are helping a teacher evaluate a student work sample.
+
+RUBRIC:
+${rubric}
+
+STUDENT WORK SAMPLE:
+${studentWork}
+${focusInstruction}
+
+Please provide:
+1. A score for each rubric criterion (with the criterion name, score, and brief explanation)
+2. 2-3 sentences of specific, actionable feedback per criterion that references the student's actual work
+3. An overall summary comment (3-4 sentences) that identifies one clear strength and one priority growth area
+4. One specific suggestion for how this student could improve their next attempt
+
+Format your response clearly with each criterion as a separate section. Be specific and reference actual evidence from the student's work.`;
+
+    const result = await callClaude(prompt,
+      "You are an experienced K-12 educator providing constructive, specific, rubric-aligned feedback on student work. Be specific, fair, actionable, and encouraging. Always reference evidence from the student's actual writing.");
+
+    document.getElementById('s2-result').textContent = result;
+  } catch (err) {
+    document.getElementById('s2-result').textContent = 'Error generating feedback: ' + err.message;
+  }
+
+  setLoading('s2-output', 's2-result', 's2-btn', false);
+}
+
+async function analyzeBias() {
+  const question = document.getElementById('s3-question').value;
+  const population = document.getElementById('s3-population').value;
+
+  if (!question) {
+    alert('Please paste an assessment question or prompt to analyze.');
+    return;
+  }
+
+  setLoading('s3-output', 's3-result', 's3-btn', true);
+
+  try {
+    const prompt = `Analyze the following assessment item for potential bias, equity concerns, and accessibility issues.
+
+ASSESSMENT ITEM:
+${question}
+
+${population ? `STUDENT POPULATION CONTEXT: ${population}` : ''}
+
+Please analyze this item across the following dimensions:
+
+1. CULTURAL BIAS — Does this item assume familiarity with specific cultural contexts, experiences, or knowledge that may advantage some students over others?
+
+2. LINGUISTIC BIAS — Are there vocabulary choices, idioms, or sentence structures that may disadvantage English Language Learners or non-mainstream dialect speakers in ways unrelated to the content being assessed?
+
+3. SOCIOECONOMIC BIAS — Does this item assume access to experiences, resources, or contexts not universally available to students?
+
+4. REPRESENTATION — Are any groups stereotyped, underrepresented, or positioned in limiting ways in the scenario or examples?
+
+5. ACCESSIBILITY — Could this item create barriers for students with reading disabilities, visual impairments, or other learning differences unrelated to the content being assessed?
+
+6. OVERALL ASSESSMENT — Rate the item: Low Concern / Moderate Concern / High Concern, and explain why.
+
+7. SUGGESTED REVISIONS — Provide 1-2 specific suggestions to improve equity, if warranted.
+
+Note: This analysis is a starting point for teacher reflection, not a definitive verdict.`;
+
+    const result = await callClaude(prompt,
+      "You are an equity and assessment specialist with expertise in culturally responsive teaching and assessment bias. Provide a thoughtful, evidence-based analysis that helps educators think critically about potential equity issues. Be balanced — note genuine concerns without being alarmist, and acknowledge when an item appears relatively equitable.");
+
+    document.getElementById('s3-result').textContent = result;
+  } catch (err) {
+    document.getElementById('s3-result').textContent = 'Error running analysis: ' + err.message;
+  }
+
+  setLoading('s3-output', 's3-result', 's3-btn', false);
+}
+</script>
+</body>
+</html>
